@@ -1,6 +1,7 @@
 package ru.magmaworld.protect;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
@@ -61,17 +62,14 @@ public class ProtectListener implements Listener {
             return;
         }
 
-        int hp = sec.getInt("durability", 3);
         String name = sec.getString("name", matName);
         String id = UUID.randomUUID().toString().substring(0, 8);
 
-        Region rg = new Region(id, player.getUniqueId(), player.getName(), block.getLocation(), radius, block.getType(), hp, hp, new HashSet<>(), null);
+        Region rg = new Region(id, player.getUniqueId(), player.getName(), block.getLocation(), radius, block.getType(), 1, 1, new HashSet<>(), null);
         plugin.getRegionManager().addRegion(rg);
 
         player.playSound(block.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.2f);
-        player.sendMessage(MagmaProtect.color(plugin.getMsg("created")
-                .replace("%type%", name)
-                .replace("%hp%", String.valueOf(hp))));
+        player.sendMessage(MagmaProtect.color(plugin.getMsg("created").replace("%type%", name)));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -124,52 +122,50 @@ public class ProtectListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-        handleExplosion(event.blockList());
+        handleExplosion(event.getLocation(), event.blockList());
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        handleExplosion(event.blockList());
+        handleExplosion(event.getBlock().getLocation(), event.blockList());
     }
 
-    private void handleExplosion(List<Block> blockList) {
-        Set<Region> damagedRegions = new HashSet<>();
-        Iterator<Block> it = blockList.iterator();
+    private void handleExplosion(Location explosionLoc, List<Block> blockList) {
+        Set<Region> destroyedRegions = new HashSet<>();
+        double destroyRadius = plugin.getConfig().getDouble("tnt-destroy-radius", 3.0);
 
+        Region directRg = plugin.getRegionManager().getRegionAt(explosionLoc);
+        if (directRg != null) {
+            Location centerBlockLoc = directRg.getCenter().add(0.5, 0.5, 0.5);
+            if (centerBlockLoc.distance(explosionLoc) <= destroyRadius + 0.8) {
+                destroyedRegions.add(directRg);
+            }
+        }
+
+        Iterator<Block> it = blockList.iterator();
         while (it.hasNext()) {
             Block b = it.next();
             Region rg = plugin.getRegionManager().getRegionAt(b.getLocation());
             if (rg != null) {
-                it.remove();
+                Location centerBlockLoc = rg.getCenter().add(0.5, 0.5, 0.5);
+                if (centerBlockLoc.distance(explosionLoc) <= destroyRadius + 0.8) {
+                    destroyedRegions.add(rg);
+                }
                 if (b.getX() == rg.getX() && b.getY() == rg.getY() && b.getZ() == rg.getZ()) {
-                    damagedRegions.add(rg);
+                    it.remove();
                 }
             }
         }
 
-        for (Region rg : damagedRegions) {
-            int newHp = rg.getHp() - 1;
+        for (Region rg : destroyedRegions) {
             Player owner = Bukkit.getPlayer(rg.getOwner());
+            Block centerBlock = rg.getCenter().getBlock();
+            centerBlock.setType(Material.AIR);
+            centerBlock.getWorld().playSound(centerBlock.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.8f);
+            plugin.getRegionManager().removeRegion(rg);
 
-            if (newHp <= 0) {
-                Block centerBlock = rg.getCenter().getBlock();
-                centerBlock.setType(Material.AIR);
-                centerBlock.getWorld().playSound(centerBlock.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.8f);
-                plugin.getRegionManager().removeRegion(rg);
-
-                if (owner != null) {
-                    owner.sendMessage(plugin.getMsg("destroyed"));
-                }
-            } else {
-                rg.setHp(newHp);
-                rg.updateHologram();
-                plugin.getRegionManager().saveRegions();
-
-                if (owner != null) {
-                    owner.sendMessage(MagmaProtect.color(plugin.getMsg("damaged")
-                            .replace("%hp%", String.valueOf(newHp))
-                            .replace("%max_hp%", String.valueOf(rg.getMaxHp()))));
-                }
+            if (owner != null) {
+                owner.sendMessage(plugin.getMsg("destroyed"));
             }
         }
     }
@@ -193,4 +189,4 @@ public class ProtectListener implements Listener {
             }
         }
     }
-}
+    }
