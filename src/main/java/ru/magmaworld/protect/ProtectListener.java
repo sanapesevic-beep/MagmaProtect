@@ -46,14 +46,17 @@ public class ProtectListener implements Listener {
             return;
         }
 
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.getPersistentDataContainer().has(PROTECT_KEY, PersistentDataType.STRING)) {
-            return;
-        }
-
         String matName = block.getType().name();
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("blocks." + matName);
         if (sec == null) return;
+
+        boolean allowVanilla = plugin.getConfig().getBoolean("allow-vanilla-blocks", true);
+        ItemMeta meta = item.getItemMeta();
+        boolean hasTag = meta != null && meta.getPersistentDataContainer().has(PROTECT_KEY, PersistentDataType.STRING);
+
+        if (!allowVanilla && !hasTag) {
+            return;
+        }
 
         int radius = sec.getInt("radius", 5);
         if (!plugin.getRegionManager().canPlace(block.getLocation(), radius)) {
@@ -90,7 +93,10 @@ public class ProtectListener implements Listener {
             player.sendMessage(plugin.getMsg("removed"));
 
             if (player.getGameMode() != org.bukkit.GameMode.CREATIVE) {
-                ItemStack drop = ProtectCommand.createProtectBlock(plugin, centerRg.getMaterial());
+                boolean allowVanilla = plugin.getConfig().getBoolean("allow-vanilla-blocks", true);
+                ItemStack drop = allowVanilla
+                        ? new ItemStack(centerRg.getMaterial())
+                        : ProtectCommand.createProtectBlock(plugin, centerRg.getMaterial());
                 if (drop != null) {
                     block.getWorld().dropItemNaturally(block.getLocation(), drop);
                 }
@@ -189,4 +195,4 @@ public class ProtectListener implements Listener {
             }
         }
     }
-    }
+            }
