@@ -13,6 +13,7 @@ blocks:
     hologram:
       - "&f&lЖЕЛЕЗНЫЙ ПРИВАТ &7[7x7]"
       - "&7Защита территории"
+
   DEEPSLATE_IRON_ORE:
     name: "&fЖелезный приват &7[7x7]"
     radius: 3
@@ -20,6 +21,7 @@ blocks:
     hologram:
       - "&f&lЖЕЛЕЗНЫЙ ПРИВАТ &7[7x7]"
       - "&7Защита территории"
+
   EMERALD_ORE:
     name: "&aИзумрудный приват &7[10x10]"
     radius: 5
@@ -27,6 +29,7 @@ blocks:
     hologram:
       - "&a&lИЗУМРУДНЫЙ ПРИВАТ &7[10x10]"
       - "&7Защита территории"
+
   DEEPSLATE_EMERALD_ORE:
     name: "&aИзумрудный приват &7[10x10]"
     radius: 5
@@ -34,6 +37,7 @@ blocks:
     hologram:
       - "&a&lИЗУМРУДНЫЙ ПРИВАТ &7[10x10]"
       - "&7Защита территории"
+
   DIAMOND_ORE:
     name: "&bАлмазный приват &7[12x12]"
     radius: 6
@@ -41,6 +45,7 @@ blocks:
     hologram:
       - "&b&lАЛМАЗНЫЙ ПРИВАТ &7[12x12]"
       - "&7Защита территории"
+
   DEEPSLATE_DIAMOND_ORE:
     name: "&bАлмазный приват &7[12x12]"
     radius: 6
@@ -48,6 +53,7 @@ blocks:
     hologram:
       - "&b&lАЛМАЗНЫЙ ПРИВАТ &7[12x12]"
       - "&7Защита территории"
+
   NETHERITE_BLOCK:
     name: "&#9D00FFНезеритовый приват &7[20x20]"
     radius: 10
@@ -70,4 +76,4 @@ messages:
   not-owner: "&cВы не владелец этого региона!"
   reloaded: "&aКонфигурация перезагружена."
   give: "Вы выдали блок привата игроку &e%player%&f."
-  
+  limit-reached: "&cТы достиг лимита приватов! Максимум: &e%limit%"
