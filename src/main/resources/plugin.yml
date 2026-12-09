@@ -1,0 +1,13 @@
+name: MagmaProtect
+version: 1.0
+main: ru.magmaworld.protect.MagmaProtect
+api-version: '1.21'
+authors: [MagmaWorld]
+commands:
+  ps:
+    description: Управление приватом
+    aliases: [rg, region]
+  mp:
+    description: Админ-команды плагина
+    permission: magmaprotect.admin
+    
