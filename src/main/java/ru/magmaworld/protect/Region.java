@@ -78,10 +78,7 @@ public class Region {
 
         List<String> formatted = new ArrayList<>();
         for (String line : lines) {
-            formatted.add(MagmaProtect.color(line
-                    .replace("%owner%", ownerName)
-                    .replace("%hp%", String.valueOf(hp))
-                    .replace("%max_hp%", String.valueOf(maxHp))));
+            formatted.add(MagmaProtect.color(line));
         }
         String text = String.join("\n", formatted);
 
@@ -99,9 +96,13 @@ public class Region {
                 td.setBillboard(Display.Billboard.CENTER);
                 td.setBackgroundColor(Color.fromARGB(100, 0, 0, 0));
                 td.setSeeThrough(false);
+                td.setViewRange(0.25f);
                 td.setPersistent(true);
             });
             this.hologramId = display.getUniqueId();
+        } else {
+            display.setSeeThrough(false);
+            display.setViewRange(0.25f);
         }
 
         display.setText(text);
@@ -130,4 +131,4 @@ public class Region {
     public int getMaxHp() { return maxHp; }
     public Set<UUID> getMembers() { return members; }
     public UUID getHologramId() { return hologramId; }
-        }
+            }
