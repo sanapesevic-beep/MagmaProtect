@@ -128,18 +128,16 @@ public class ProtectCommand implements CommandExecutor, TabCompleter {
         if (meta != null) {
             String name = sec.getString("name", mat.name());
             int radius = sec.getInt("radius", 5);
-            int hp = sec.getInt("durability", 3);
             int size = radius * 2 + 1;
 
             meta.setDisplayName(MagmaProtect.color(name));
             meta.setLore(List.of(
                     MagmaProtect.color("&7Поставьте блок, чтобы заприватить территорию."),
-                    MagmaProtect.color("&fРазмер привата: &#9D00FF" + size + "x" + size + "x" + size),
-                    MagmaProtect.color("&fПрочность от ТНТ: &c" + hp + " ❤")
+                    MagmaProtect.color("&fРазмер привата: &#9D00FF" + size + "x" + size + "x" + size)
             ));
             meta.getPersistentDataContainer().set(ProtectListener.PROTECT_KEY, PersistentDataType.STRING, mat.name());
             item.setItemMeta(meta);
         }
         return item;
     }
-                                       }
+            }
